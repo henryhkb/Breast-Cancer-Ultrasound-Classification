@@ -164,7 +164,7 @@ Results will include baselines, cross-validation scores (mean ± SD), the final 
 2. Run the cells in order. The notebook mounts Google Drive, downloads BUSI from Kaggle with `kagglehub`, cleans the data and saves two files to `MyDrive/Breast_Cancer_Project/`:
    - `busi_clean_list.csv`: the 529 images kept, with their labels
    - `busi_splits.csv`: the same images with their fold (0–4) or `test`
-3. Later notebooks start from `busi_splits.csv`, so every experiment uses exactly the same images and splits.
+3. Later notebooks start from `busi_splits.csv`, so every experiment uses exactly the same images and splits. A copy is included in this repository ([`busi_splits.csv`](busi_splits.csv)); it lists file names, labels and splits only, no images.
 
 ## Disclaimer
 

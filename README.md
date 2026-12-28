@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
   <img src="https://img.shields.io/badge/Google%20Colab-notebooks-F9AB00?logo=googlecolab&logoColor=white" alt="Google Colab">
-  <img src="https://img.shields.io/badge/status-data%20cleaning%20done-2ea44f" alt="Status: data cleaning done">
+  <img src="https://img.shields.io/badge/status-data%20ready%2C%20training%20next-2ea44f" alt="Status: data ready, training next">
   <img src="https://img.shields.io/badge/not%20a%20medical%20device-research%20only-lightgrey" alt="Research only">
 </p>
 
@@ -96,11 +96,23 @@ All decisions are recorded in `busi_clean_list.csv` (produced by notebook 01), s
 
 ## Validation plan
 
-BUSI has **no official train/test split and no patient IDs**, so the splits are built here:
+BUSI has **no official train/test split and no patient IDs**, so the splits are built here (notebook 01, saved as `busi_splits.csv`):
 
-- **Held-out test set:** a stratified 20% of the 529 images (same class proportions as the full data), used **once** at the very end
+- **Held-out test set:** a stratified 20% of the 529 images, used **once** at the very end
 - **5-fold cross-validation** on the remaining 80%, stratified by class, reporting the mean ± standard deviation across folds
 - Fixed random seed (`random_state=42`) so the splits are reproducible
+
+| Split | Normal | Benign | Malignant | Total |
+|---|---|---|---|---|
+| Fold 0 | 11 | 48 | 26 | 85 |
+| Fold 1 | 12 | 48 | 25 | 85 |
+| Fold 2 | 12 | 47 | 26 | 85 |
+| Fold 3 | 11 | 47 | 26 | 84 |
+| Fold 4 | 11 | 47 | 26 | 84 |
+| **Test** | **15** | **59** | **32** | **106** |
+| All | 72 | 296 | 161 | 529 |
+
+Every part keeps the same class mix as the full data (about 14% normal, 56% benign, 30% malignant). With only 11–12 normal images per fold, single-fold scores for the normal class are noisy, so results are reported as the average across folds.
 
 ## Roadmap
 
@@ -110,7 +122,7 @@ BUSI has **no official train/test split and no patient IDs**, so the splits are 
 - [x] Find and remove duplicate images (own perceptual-hash search + published list)
 - [x] Remove contradictory labels, axilla (armpit) images and biopsy-needle images
 - [ ] Check for burned-in annotations (text, calliper marks) with Grad-CAM
-- [ ] Build a stratified held-out test set and 5 cross-validation folds
+- [x] Build a stratified held-out test set and 5 cross-validation folds
 - [ ] Simple baselines (always-Benign, plus a simple model)
 - [ ] Train a CNN image classifier (ResNet-18, transfer learning) with 5-fold cross-validation
 - [ ] Handle class imbalance (class-weighted loss)
@@ -125,7 +137,7 @@ BUSI has **no official train/test split and no patient IDs**, so the splits are 
 
 | Notebook | Purpose | Status |
 |---|---|---|
-| `BUSI_01_Explore_Data.ipynb` | Download BUSI, inspect images and masks, remove duplicates and problem images, build the splits | 🔄 In progress |
+| [`BUSI_01_Explore_Data.ipynb`](BUSI_01_Explore_Data.ipynb) | Download BUSI, inspect images and masks, remove duplicates and problem images, build the splits | ✅ Done |
 | `BUSI_02_Train_Model.ipynb` | Fine-tune a pretrained CNN with stratified 5-fold cross-validation and class weighting | 🔜 Planned |
 | `BUSI_03_Explainability.ipynb` | Grad-CAM heat maps, error analysis, final test-set evaluation | 🔜 Planned |
 | `BUSI_04_Segmentation.ipynb` | (Optional) Outline the lesion using the radiologist masks | 🔜 Planned |
@@ -148,7 +160,11 @@ Results will include baselines, cross-validation scores (mean ± SD), the final 
 
 ## How to run
 
-*To be added once the first notebook is complete.*
+1. Open `BUSI_01_Explore_Data.ipynb` in Google Colab (a CPU runtime is enough for this notebook).
+2. Run the cells in order. The notebook mounts Google Drive, downloads BUSI from Kaggle with `kagglehub`, cleans the data and saves two files to `MyDrive/Breast_Cancer_Project/`:
+   - `busi_clean_list.csv`: the 529 images kept, with their labels
+   - `busi_splits.csv`: the same images with their fold (0–4) or `test`
+3. Later notebooks start from `busi_splits.csv`, so every experiment uses exactly the same images and splits.
 
 ## Disclaimer
 

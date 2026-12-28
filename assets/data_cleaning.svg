@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-label="BUSI data cleaning: 780 images reduced to 529. Normal 133 to 72, benign 437 to 296, malignant 210 to 161.">
+<style>
+ .h{font:700 24px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#191919}
+ .s{font:400 15px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#666}
+ .l{font:600 15px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#191919}
+ .l2{font:400 13px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#666}
+ .v{font:600 13px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#fff}
+ .vd{fill:#191919}
+ .tot{font:700 18px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#191919}
+ .lg{font:400 14px 'Segoe UI',Helvetica,Arial,sans-serif;fill:#191919}
+ .bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:grow .9s cubic-bezier(.2,.7,.2,1) forwards}
+ .fade{opacity:0;animation:fade .6s ease-out forwards}
+ @keyframes grow{to{transform:scaleX(1)}}
+ @keyframes fade{to{opacity:1}}
+</style>
+<rect width="900" height="480" rx="16" fill="#ffffff"/>
+<rect x="0.5" y="0.5" width="899" height="479" rx="16" fill="none" stroke="#e3e3e3"/>
+<text class="h" x="40" y="52">Cleaning BUSI: 780 → 529 images</text>
+<text class="s" x="40" y="78">Each row removes one kind of problem. A third of the dataset was removed.</text>
+<rect x="40" y="98" width="14" height="14" rx="3" fill="#257de0"/><text class="lg" x="60" y="110">Normal</text>
+<rect x="136" y="98" width="14" height="14" rx="3" fill="#f47230"/><text class="lg" x="156" y="110">Benign</text>
+<rect x="232" y="98" width="14" height="14" rx="3" fill="#00b894"/><text class="lg" x="252" y="110">Malignant</text>
+<text class="l fade" style="animation-delay:0.3s" x="40" y="167">Original BUSI</text>
+<g class="bar" style="animation-delay:0.3s"><rect x="270.0" y="150" width="86.7" height="38" rx="4" fill="#257de0"/></g>
+<text class="v fade" style="animation-delay:0.8999999999999999s" x="313.3" y="174" text-anchor="middle">133</text>
+<g class="bar" style="animation-delay:0.3s"><rect x="358.7" y="150" width="289.3" height="38" rx="4" fill="#f47230"/></g>
+<text class="v vd fade" style="animation-delay:0.8999999999999999s" x="503.3" y="174" text-anchor="middle">437</text>
+<g class="bar" style="animation-delay:0.3s"><rect x="650.0" y="150" width="138.0" height="38" rx="4" fill="#00b894"/></g>
+<text class="v vd fade" style="animation-delay:0.8999999999999999s" x="719.0" y="174" text-anchor="middle">210</text>
+<text class="tot fade" style="animation-delay:1.0s" x="800.0" y="175">780</text>
+<text class="l fade" style="animation-delay:1.2s" x="40" y="245">Near-identical copies</text>
+<text class="l2 fade" style="animation-delay:1.2s" x="40" y="263">perceptual hash</text>
+<g class="bar" style="animation-delay:1.2s"><rect x="270.0" y="228" width="80.7" height="38" rx="4" fill="#257de0"/></g>
+<text class="v fade" style="animation-delay:1.7999999999999998s" x="310.3" y="252" text-anchor="middle">124</text>
+<g class="bar" style="animation-delay:1.2s"><rect x="352.7" y="228" width="268.7" height="38" rx="4" fill="#f47230"/></g>
+<text class="v vd fade" style="animation-delay:1.7999999999999998s" x="487.0" y="252" text-anchor="middle">406</text>
+<g class="bar" style="animation-delay:1.2s"><rect x="623.3" y="228" width="134.7" height="38" rx="4" fill="#00b894"/></g>
+<text class="v vd fade" style="animation-delay:1.7999999999999998s" x="690.7" y="252" text-anchor="middle">205</text>
+<text class="tot fade" style="animation-delay:1.9s" x="770.0" y="253">735</text>
+<text class="l2 fade" style="animation-delay:1.9s" x="811.0" y="253">−45</text>
+<text class="l fade" style="animation-delay:2.1s" x="40" y="323">Conflicting labels, armpit</text>
+<text class="l2 fade" style="animation-delay:2.1s" x="40" y="341">and biopsy-needle images</text>
+<g class="bar" style="animation-delay:2.1s"><rect x="270.0" y="306" width="63.3" height="38" rx="4" fill="#257de0"/></g>
+<text class="v fade" style="animation-delay:2.7s" x="301.7" y="330" text-anchor="middle">98</text>
+<g class="bar" style="animation-delay:2.1s"><rect x="335.3" y="306" width="249.3" height="38" rx="4" fill="#f47230"/></g>
+<text class="v vd fade" style="animation-delay:2.7s" x="460.0" y="330" text-anchor="middle">377</text>
+<g class="bar" style="animation-delay:2.1s"><rect x="586.7" y="306" width="118.7" height="38" rx="4" fill="#00b894"/></g>
+<text class="v vd fade" style="animation-delay:2.7s" x="646.0" y="330" text-anchor="middle">181</text>
+<text class="tot fade" style="animation-delay:2.8s" x="717.3" y="331">656</text>
+<text class="l2 fade" style="animation-delay:2.8s" x="758.3" y="331">−79</text>
+<text class="l fade" style="animation-delay:3.0s" x="40" y="401">Remaining duplicates</text>
+<text class="l2 fade" style="animation-delay:3.0s" x="40" y="419">published list (Table B1)</text>
+<g class="bar" style="animation-delay:3.0s"><rect x="270.0" y="384" width="46.0" height="38" rx="4" fill="#257de0"/></g>
+<text class="v fade" style="animation-delay:3.6s" x="293.0" y="408" text-anchor="middle">72</text>
+<g class="bar" style="animation-delay:3.0s"><rect x="318.0" y="384" width="195.3" height="38" rx="4" fill="#f47230"/></g>
+<text class="v vd fade" style="animation-delay:3.6s" x="415.7" y="408" text-anchor="middle">296</text>
+<g class="bar" style="animation-delay:3.0s"><rect x="515.3" y="384" width="105.3" height="38" rx="4" fill="#00b894"/></g>
+<text class="v vd fade" style="animation-delay:3.6s" x="568.0" y="408" text-anchor="middle">161</text>
+<text class="tot fade" style="animation-delay:3.7s" x="632.7" y="409">529</text>
+<text class="l2 fade" style="animation-delay:3.7s" x="673.7" y="409">−127</text>
+<text class="l2" x="40" y="458">Removal lists: own perceptual-hash search and Pawłowska et al. (2023), Data in Brief 48:109247.</text>
+</svg>

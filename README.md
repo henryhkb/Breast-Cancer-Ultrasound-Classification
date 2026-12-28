@@ -1,10 +1,34 @@
-# Breast Cancer Ultrasound Classification
+<p align="center">
+  <img src="assets/banner.svg" alt="Breast Ultrasound Classification: explainable deep learning on the BUSI dataset" width="100%">
+</p>
 
-Classifying **breast ultrasound images** as **normal**, **benign** or **malignant** using deep learning, with heat maps that show where the model is looking.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
+  <img src="https://img.shields.io/badge/Google%20Colab-notebooks-F9AB00?logo=googlecolab&logoColor=white" alt="Google Colab">
+  <img src="https://img.shields.io/badge/status-data%20cleaning%20done-2ea44f" alt="Status: data cleaning done">
+  <img src="https://img.shields.io/badge/not%20a%20medical%20device-research%20only-lightgrey" alt="Research only">
+</p>
 
-> **Status:** a learning and portfolio project, **just started**. The dataset has been chosen and the project plan is set; no model has been trained yet. Results will be added here as each stage is completed.
+<p align="center">
+  Classifying <b>breast ultrasound images</b> as <b>normal</b>, <b>benign</b> or <b>malignant</b>,<br>
+  with heat maps that show <i>where</i> the model is looking, so a clinician can check its reasoning.
+</p>
 
 ---
+
+## Contents
+
+- [Why this project](#why-this-project)
+- [The task](#the-task)
+- [Data](#data)
+- [Data cleaning: 780 → 529 images](#data-cleaning-780--529-images)
+- [Validation plan](#validation-plan)
+- [Roadmap](#roadmap)
+- [Notebooks](#notebooks)
+- [Model and results](#model-and-results)
+- [Limitations](#limitations)
+- [References](#references)
 
 ## Why this project
 
@@ -18,9 +42,9 @@ Ultrasound machines are cheaper, portable and far more widely available in distr
 
 | Class | Meaning |
 |---|---|
-| Normal (0) | No lesion visible |
-| Benign (1) | A lesion that is not cancer (e.g. fibroadenoma, cyst) |
-| Malignant (2) | A cancerous lesion |
+| 🔵 Normal (0) | No lesion visible |
+| 🟠 Benign (1) | A lesion that is not cancer (e.g. fibroadenoma, cyst) |
+| 🟢 Malignant (2) | A cancerous lesion |
 
 Features that radiologists use to separate benign from malignant lesions (BI-RADS ultrasound lexicon):
 
@@ -31,59 +55,61 @@ Features that radiologists use to separate benign from malignant lesions (BI-RAD
 | Orientation | Parallel to the skin (wider than tall) | Not parallel (taller than wide) |
 | Posterior features | Enhancement or none | Shadowing |
 
+These are tendencies, not rules: the final diagnosis comes from a biopsy. The model predicts benign vs malignant only; it does **not** predict cancer subtypes.
+
 ## Data
 
-This project uses the **Breast Ultrasound Images (BUSI)** dataset: 780 PNG images (average size about 500 × 500 pixels) from 600 women aged 25–75, collected in 2018 at Baheya Hospital, Cairo, Egypt, using LOGIQ E9 ultrasound systems. Each benign and malignant image comes with a **segmentation mask** (a black-and-white outline of the lesion) drawn by radiologists.
+This project uses the **Breast Ultrasound Images (BUSI)** dataset: 780 PNG images (average size about 500 × 500 pixels) from 600 women aged 25–75, collected in 2018 at Baheya Hospital, Cairo, Egypt, using LOGIQ E9 ultrasound systems. Each image comes with a **segmentation mask** (a black-and-white outline of the lesion) drawn by radiologists; images with several lesions have one mask per lesion (454 benign masks for 437 benign images, 211 malignant masks for 210 malignant images).
 
-- Source: Al-Dhabyani et al. (2020), *Data in Brief* (see [References](#references)); also mirrored on Kaggle
+- Source: Al-Dhabyani et al. (2020), *Data in Brief* (see [References](#references)); mirrored on Kaggle
 - The dataset is **not included** in this repository. The notebooks download it into Google Colab.
 
-### Class counts
+## Data cleaning: 780 → 529 images
 
-| Class | Images | Share |
-|---|---|---|
-| Normal | 133 | 17% |
-| Benign | 437 | 56% |
-| Malignant | 210 | 27% |
-| **Total** | **780** | |
+Before any training, the dataset was audited. **About a third of BUSI was removed** because the images were copies, had contradictory labels, or were not breast images.
 
-The classes are **imbalanced**: benign images outnumber normal ones by more than 3 to 1. Evaluation will therefore report per-class sensitivity, specificity and macro-F1, not accuracy alone.
+<p align="center">
+  <img src="assets/data_cleaning.svg" alt="Bar chart: BUSI cleaned from 780 to 735, then 656, then 529 images" width="90%">
+</p>
 
-### Known data issues
+| Step | What was removed | Why | Images left |
+|---|---|---|---|
+| 0. Original | – | – | **780** |
+| 1. Perceptual-hash search | 45 images: extra copies of near-identical pictures (one of each kept), plus both copies of 3 pictures labelled benign **and** malignant | Copies in both training and test sets inflate scores; a picture can't have two labels | **735** |
+| 2. Published review lists | 79 images: pictures in two classes, axilla (armpit) images, and images with a biopsy needle visible | Contradictory labels; armpit scans aren't breast tissue; a needle is an easy shortcut for the model | **656** |
+| 3. Published duplicate list | 127 further duplicates missed by step 1 (shifted or resized copies), one of each kept | Same reason as step 1 | **529** |
 
-A published review of BUSI (Pawłowska et al., 2023) found problems that this project will check for and handle:
+**Final counts**
 
-- **Duplicate images**, including a few that appear in two different classes
-- **Annotations burned into the images** (text, calliper measurement marks, Doppler overlays), which a model could learn instead of the tissue
-- **About 70 images of the axilla** (armpit) rather than the breast
-- **At least 19 images with a questionable label**
+| Class | Original | After cleaning | Removed |
+|---|---|---|---|
+| Normal | 133 | **72** | 61 (46%) |
+| Benign | 437 | **296** | 141 (32%) |
+| Malignant | 210 | **161** | 49 (23%) |
+| **Total** | **780** | **529** | **251 (32%)** |
 
-### Validation plan
+**Why this matters:** many published BUSI results train and test on all 780 images. With this many duplicates, copies of the same picture are likely to land on both sides of a split, so the reported scores may be higher than a model would achieve on truly new images. Measuring how much scores change after cleaning is one of the questions this project will answer.
 
-BUSI has **no official train/test split and no patient IDs** (780 images from 600 women, so some women contribute more than one image). The plan is:
+**Still to check:** text, calliper marks and other annotations burned into the images (the review counts about 126 images with text and 127 with measurement marks). These were kept, because removing them would cut the data too far; Grad-CAM heat maps will be used to check whether the model relies on them.
 
-- Remove exact and near-duplicate images **before** splitting, so the same image never appears in both training and testing
-- Hold out a **stratified test set** (same class proportions as the full data), used **once** at the very end
-- Use **stratified 5-fold cross-validation** on the remaining images for model selection, reporting the mean ± standard deviation across folds
+All decisions are recorded in `busi_clean_list.csv` (produced by notebook 01), so the cleaning can be reproduced or changed.
 
-## Notebooks
+## Validation plan
 
-| Notebook | Purpose | Status |
-|---|---|---|
-| `BUSI_01_Explore_Data.ipynb` | Download BUSI, inspect images and masks, count classes, find duplicates and burned-in annotations, build the splits | ⏳ Next |
-| `BUSI_02_Train_Model.ipynb` | Fine-tune a pretrained CNN with stratified k-fold cross-validation and class weighting | 🔜 Planned |
-| `BUSI_03_Explainability.ipynb` | Grad-CAM heat maps, error analysis, final test-set evaluation | 🔜 Planned |
-| `BUSI_04_Segmentation.ipynb` | (Optional) Outline the lesion using the radiologist masks | 🔜 Planned |
+BUSI has **no official train/test split and no patient IDs**, so the splits are built here:
 
-Built and run in **Google Colab**, with data stored in Google Drive.
+- **Held-out test set:** a stratified 20% of the 529 images (same class proportions as the full data), used **once** at the very end
+- **5-fold cross-validation** on the remaining 80%, stratified by class, reporting the mean ± standard deviation across folds
+- Fixed random seed (`random_state=42`) so the splits are reproducible
 
 ## Roadmap
 
 - [x] Choose the dataset (BUSI) and define the task: Normal vs. Benign vs. Malignant
 - [x] Learn breast ultrasound basics (echogenicity, BI-RADS shape, margin and orientation features)
-- [ ] Download BUSI and explore it: class counts, image sizes, masks
-- [ ] Find and remove duplicate images
-- [ ] Check for burned-in annotations (text, calliper marks) and axilla images
+- [x] Download BUSI and explore it: class counts, masks, images with several lesions
+- [x] Find and remove duplicate images (own perceptual-hash search + published list)
+- [x] Remove contradictory labels, axilla (armpit) images and biopsy-needle images
+- [ ] Check for burned-in annotations (text, calliper marks) with Grad-CAM
 - [ ] Build a stratified held-out test set and 5 cross-validation folds
 - [ ] Simple baselines (always-Benign, plus a simple model)
 - [ ] Train a CNN image classifier (ResNet-18, transfer learning) with 5-fold cross-validation
@@ -91,33 +117,38 @@ Built and run in **Google Colab**, with data stored in Google Drive.
 - [ ] Grad-CAM heat maps, compared with the radiologist masks
 - [ ] Error analysis of cross-validation mistakes
 - [ ] Evaluate once on the held-out test set (per-class sensitivity, specificity, macro-F1)
+- [ ] Compare results with and without data cleaning
 - [ ] (Optional) Lesion segmentation with U-Net using the BUSI masks
 - [ ] (Optional) Public web demo (Gradio on Hugging Face Spaces)
 
-## Model
+## Notebooks
+
+| Notebook | Purpose | Status |
+|---|---|---|
+| `BUSI_01_Explore_Data.ipynb` | Download BUSI, inspect images and masks, remove duplicates and problem images, build the splits | 🔄 In progress |
+| `BUSI_02_Train_Model.ipynb` | Fine-tune a pretrained CNN with stratified 5-fold cross-validation and class weighting | 🔜 Planned |
+| `BUSI_03_Explainability.ipynb` | Grad-CAM heat maps, error analysis, final test-set evaluation | 🔜 Planned |
+| `BUSI_04_Segmentation.ipynb` | (Optional) Outline the lesion using the radiologist masks | 🔜 Planned |
+
+Built and run in **Google Colab**, with data stored in Google Drive.
+
+## Model and results
 
 *To be added after training.* Planned starting point: ResNet-18 pretrained on ImageNet, final layer replaced with a 3-class output, class-weighted cross-entropy loss and light data augmentation.
 
-## Results
-
-*To be added.* Will include baselines, cross-validation scores (mean ± SD), the final test-set confusion matrix, per-class sensitivity and specificity, and example Grad-CAM heat maps.
+Results will include baselines, cross-validation scores (mean ± SD), the final test-set confusion matrix, per-class sensitivity and specificity, and example Grad-CAM heat maps.
 
 ## Limitations
 
-- **Small dataset** (780 images) from **one hospital** and **one ultrasound manufacturer**; a model trained on it may not work on images from other machines or populations, including Ghanaian clinics.
-- **No patient IDs**, so images from the same woman may end up in both training and test sets.
-- Known label noise, duplicates and annotation artefacts (see [Known data issues](#known-data-issues)).
+- **Small dataset** (529 images after cleaning) from **one hospital** and **one ultrasound manufacturer**; a model trained on it may not work on images from other machines or populations, including Ghanaian clinics.
+- **No patient IDs**, so different images of the same woman may still end up in both training and test sets.
+- Some label noise and burned-in annotations remain (see [Data cleaning](#data-cleaning-780--529-images)).
 - Uses single still images; in clinical practice, radiologists scan in real time from many angles.
 - Not validated clinically; see the disclaimer below.
 
 ## How to run
 
 *To be added once the first notebook is complete.*
-
-## Related work
-
-- Al-Dhabyani et al. (2020) introduced BUSI and reported baseline CNN classification results.
-- Pawłowska et al. (2023) documented BUSI's data-quality issues (duplicates, annotations, axilla images).
 
 ## Disclaimer
 
@@ -129,9 +160,9 @@ This project uses the BUSI dataset:
 
 > Al-Dhabyani, W., Gomaa, M., Khaled, H., & Fahmy, A. (2020). Dataset of breast ultrasound images. *Data in Brief*, 28, 104863. https://doi.org/10.1016/j.dib.2019.104863
 
-Data-quality review of BUSI:
+The duplicate, axilla and needle lists come from this data-quality review of BUSI:
 
-> Pawłowska, A., et al. (2023). Letter to the Editor. Re: "Dataset of breast ultrasound images by W. Al-Dhabyani, M. Gomaa, H. Khaled & A. Fahmy, Data in Brief, 2020, 28, 104863". *Data in Brief*, 48, 109247. https://doi.org/10.1016/j.dib.2023.109247
+> Pawłowska, A., Karwat, P., & Żołek, N. (2023). Letter to the Editor. Re: "Dataset of breast ultrasound images by W. Al-Dhabyani, M. Gomaa, H. Khaled & A. Fahmy, Data in Brief, 2020, 28, 104863". *Data in Brief*, 48, 109247. https://doi.org/10.1016/j.dib.2023.109247
 
 ## Author
 

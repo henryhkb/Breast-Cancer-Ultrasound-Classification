@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?logo=pytorch&logoColor=white" alt="PyTorch">
   <img src="https://img.shields.io/badge/Google%20Colab-notebooks-F9AB00?logo=googlecolab&logoColor=white" alt="Google Colab">
-  <img src="https://img.shields.io/badge/status-model%20trained%2C%20test%20pending-2ea44f" alt="Status: model trained, test pending">
+  <img src="https://img.shields.io/badge/status-test%20done%2C%20analysis%20ongoing-2ea44f" alt="Status: test done, analysis ongoing">
   <img src="https://img.shields.io/badge/not%20a%20medical%20device-research%20only-lightgrey" alt="Research only">
 </p>
 
@@ -121,14 +121,14 @@ Every part keeps the same class mix as the full data (about 14% normal, 56% beni
 - [x] Download BUSI and explore it: class counts, masks, images with several lesions
 - [x] Find and remove duplicate images (own perceptual-hash search + published list)
 - [x] Remove contradictory labels, axilla (armpit) images and biopsy-needle images
-- [ ] Check for burned-in annotations (text, calliper marks) with Grad-CAM
+- [x] Check for burned-in annotations (text, calliper marks) with Grad-CAM (no sign of a shortcut in a sample of 12; full check of 64 images pending)
 - [x] Build a stratified held-out test set and 5 cross-validation folds
 - [x] Simple baselines (always-benign, plus logistic regression on pixels)
 - [x] Train a CNN image classifier (ResNet-18, transfer learning) with 5-fold cross-validation
 - [x] Handle class imbalance (class-weighted loss)
 - [x] Grad-CAM heat maps, compared with the radiologist masks (first round)
 - [x] Error analysis of cross-validation mistakes (missed cancers)
-- [ ] Evaluate once on the held-out test set (per-class sensitivity, specificity, macro-F1)
+- [x] Evaluate once on the held-out test set (macro-F1 0.78; malignant recall 0.59)
 - [ ] Compare results with and without data cleaning
 - [ ] (Optional) Lesion segmentation with U-Net using the BUSI masks
 - [ ] (Optional) Public web demo (Gradio on Hugging Face Spaces)
@@ -146,7 +146,7 @@ Notebook 01 was run in **Google Colab** (data in Google Drive); notebook 02 runs
 
 ## Model and results
 
-All results below are from **5-fold cross-validation on the 423 non-test images**. The **106 test images have not been used yet**; they will be evaluated once, at the end.
+Results come in two parts: **5-fold cross-validation** on the 423 non-test images (used for every decision), then **one evaluation on the 106 held-out test images**, run once at the end with no changes afterwards.
 
 <p align="center">
   <img src="assets/results_macro_f1.svg" alt="Macro-F1: always benign 0.24, logistic regression 0.51, ResNet-18 0.83" width="90%">
@@ -199,6 +199,28 @@ Looking at the 22 missed cancers by eye, they fall into three groups:
 
 A blind review of these images by a radiologist is planned, to check for label errors.
 
+### Final test (106 held-out images, evaluated once)
+
+One ResNet-18 was trained on all 423 non-test images with the same settings (8 epochs, seed 42), then evaluated **once** on the 106 test images.
+
+| | Cross-validation (423 images) | **Held-out test (106 images)** |
+|---|---|---|
+| Macro-F1 | 0.83 ± 0.05 | **0.78** |
+| Normal recall | 0.84 | 1.00 (15/15) |
+| Benign recall | 0.85 | 0.86 (51/59) |
+| Malignant recall | 0.83 | **0.59 (19/32)** |
+| Accuracy | 0.84 | 0.80 |
+
+**Test confusion matrix:**
+
+| | Pred. normal | Pred. benign | Pred. malignant |
+|---|---|---|---|
+| True normal | 15 | 0 | 0 |
+| True benign | 4 | 51 | 4 |
+| True malignant | 3 | 10 | **19** |
+
+**Interpretation:** overall test performance is at the low end of the cross-validation range, but **malignant recall dropped sharply: 13 of 32 test cancers were missed** (10 called benign, 3 called normal). With only 32 cancers the estimate is uncertain (95% confidence interval roughly 0.42–0.75), but the cross-validation value of 0.83 lies outside that range, so the model likely performs worse on unseen cancers than cross-validation suggested. The model was **not** changed after seeing these results. Improving cancer detection (for example, choosing a lower decision threshold for "malignant" on cross-validation data) must be confirmed on new data, not on this test set.
+
 ### Explainability: where does the model look?
 Grad-CAM heat maps show which part of the image most influenced each prediction. Each image is explained by the fold model that never trained on it, and the heat map is compared with the radiologists' lesion mask, over all **366** benign and malignant images:
 
@@ -212,7 +234,16 @@ Grad-CAM heat maps show which part of the image most influenced each prediction.
 - In the other half, its strongest attention lies **outside** the lesion, and these cases are more often wrong (41% vs 52%).
 - Grad-CAM maps are coarse (a 7 × 7 grid stretched over the image), so they spread beyond small lesions. Heat just outside a lesion may also reflect its edges and the shadow below, which radiologists use too.
 
-**Next:** inspect the images where the hottest point lies outside the lesion, to see whether the model looks at lesion edges (sensible), burned-in text and calliper marks (a shortcut), or unrelated tissue.
+**Where the off-lesion attention goes** (182 images whose hottest point lies outside the lesion):
+
+| Distance of hottest point from the lesion | Images | Share of all 366 |
+|---|---|---|
+| On the lesion | 184 | 50% |
+| At the edge (< 10 px) | 50 | 14% |
+| Near (10–30 px), often just below the lesion | 68 | 19% |
+| Far (> 30 px) | 64 | 17% |
+
+So in about **two thirds of images** the strongest attention is on the lesion or its border, and much of the rest falls just below it, where radiologists look for posterior shadowing or enhancement. In a random sample of 12 off-lesion cases, **the hottest point never fell on burned-in text or calliper marks**. About 1 in 6 images has attention far from the lesion, including some wrong predictions; one such case showed a second dark region with no mask, possibly an unannotated lesion. A full review of the 64 "far" cases is pending.
 
 ## Limitations
 
@@ -220,6 +251,7 @@ Grad-CAM heat maps show which part of the image most influenced each prediction.
 - **No patient IDs**, so different images of the same woman may still end up in both training and test sets.
 - Some label noise and burned-in annotations remain (see [Data cleaning](#data-cleaning-780--529-images)).
 - Uses single still images; in clinical practice, radiologists scan in real time from many angles.
+- **Misses too many cancers for clinical use:** malignant recall on the held-out test set was 0.59.
 - Not validated clinically; see the disclaimer below.
 
 ## How to run

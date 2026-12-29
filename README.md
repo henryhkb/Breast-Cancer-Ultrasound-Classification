@@ -92,7 +92,7 @@ Before any training, the dataset was audited. **About a third of BUSI was remove
 
 **Still to check:** text, calliper marks and other annotations burned into the images (the review counts about 126 images with text and 127 with measurement marks). These were kept, because removing them would cut the data too far; Grad-CAM heat maps will be used to check whether the model relies on them.
 
-All decisions are recorded in `busi_clean_list.csv` (produced by notebook 01), so the cleaning can be reproduced or changed.
+All decisions are recorded in `busi_clean_list.csv` (produced by notebook 01), so the cleaning can be reproduced or changed. The 237 published duplicate pairs (Pawłowska et al., 2023, Table B1), converted to BUSI file names, are in [`busi_duplicate_pairs.csv`](busi_duplicate_pairs.csv).
 
 ## Validation plan
 

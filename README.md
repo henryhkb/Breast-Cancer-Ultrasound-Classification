@@ -88,7 +88,16 @@ Before any training, the dataset was audited. **About a third of BUSI was remove
 | Malignant | 210 | **161** | 49 (23%) |
 | **Total** | **780** | **529** | **251 (32%)** |
 
-**Why this matters:** many published BUSI results train and test on all 780 images. With this many duplicates, copies of the same picture are likely to land on both sides of a split, so the reported scores may be higher than a model would achieve on truly new images. Measuring how much scores change after cleaning is one of the questions this project will answer.
+**Why this matters: a leakage test.** To measure the effect, the same ResNet-18 (same settings: 8 epochs, seed 42) was trained on **all 780 uncleaned images** with random stratified 5-fold cross-validation, as is common for BUSI. Each checking image was then marked by whether a duplicate of it (from the published duplicate list) was in that round's training folds:
+
+| Checking images (uncleaned run) | Images | Accuracy | Macro-F1 |
+|---|---|---|---|
+| **With** a duplicate in the training folds | 277 (36%) | **0.94** | **0.93** |
+| **Without** a duplicate in the training folds | 503 (64%) | 0.82 | 0.80 |
+| All (uncleaned, overall) | 780 | 0.87 | 0.85 ± 0.03 |
+| *Cleaned pipeline, for comparison* | *423* | *0.84* | *0.83 ± 0.05* |
+
+In a random split of uncleaned BUSI, **about a third of the checking images have a copy in training**, and the model scores **about 12 points higher** on them. The images without a duplicate score close to the cleaned pipeline (0.80 vs 0.83), which suggests the cleaned result reflects performance on genuinely new images. The overall uncleaned score (0.85) is only modestly higher, because the inflated third is averaged with the rest; it also benefits from more training images per fold (about 624 vs 338). Only the published duplicate list was used here, so the true amount of leakage may be slightly higher.
 
 **Still to check:** text, calliper marks and other annotations burned into the images (the review counts about 126 images with text and 127 with measurement marks). These were kept, because removing them would cut the data too far; Grad-CAM heat maps will be used to check whether the model relies on them.
 
@@ -129,7 +138,7 @@ Every part keeps the same class mix as the full data (about 14% normal, 56% beni
 - [x] Grad-CAM heat maps, compared with the radiologist masks (first round)
 - [x] Error analysis of cross-validation mistakes (missed cancers)
 - [x] Evaluate once on the held-out test set (macro-F1 0.78; malignant recall 0.59)
-- [ ] Compare results with and without data cleaning
+- [x] Compare results with and without data cleaning (leakage test: 0.93 vs 0.80 macro-F1 on images with vs without a duplicate in training)
 - [ ] (Optional) Lesion segmentation with U-Net using the BUSI masks
 - [ ] (Optional) Public web demo (Gradio on Hugging Face Spaces)
 
